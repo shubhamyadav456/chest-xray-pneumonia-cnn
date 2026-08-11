@@ -124,3 +124,17 @@ model is "looking" when it makes a prediction.
   flowing into the last convolutional layer to weight the activation
   maps, producing a coarse localization map of important regions for a
   given class prediction.
+
+## Results
+
+| Metric | Value |
+|---|---|
+| Test Accuracy | 89% |
+| Pneumonia Recall | 99% |
+| Normal Recall | 74% |
+| ROC-AUC | 0.968 |
+
+The model achieves high recall on Pneumonia cases, which is important in a
+medical screening context — missing an actual case is costlier than a false
+alarm. Grad-CAM visualizations confirm the model focuses on lung regions
+when making predictions.
