@@ -3,8 +3,6 @@ gradcam.py
 ----------
 Grad-CAM (Gradient-weighted Class Activation Mapping).
 
-THIS IS YOUR "ONE RESULT / INSIGHT" FOR THE VIDEO.
-
 What it does:
     Generates a heatmap showing WHICH REGIONS of the X-ray the CNN
     focused on to make its prediction. This is a simple but powerful
@@ -12,13 +10,12 @@ What it does:
     (and not, say, at text/labels/borders in the image, which is a
     common failure mode in medical imaging models).
 
-How to explain in interview:
-    "I used Grad-CAM to visualize which parts of the X-ray the model
-    relies on. For pneumonia-positive images, the heatmap consistently
-    highlighted the lung regions with visible opacity/infiltration,
-    which matches how radiologists diagnose pneumonia. This gave me
-    confidence the model was learning genuine medical features rather
-    than shortcuts/artifacts in the images."
+Why this matters:
+    For pneumonia-positive predictions, the heatmap should highlight the
+    lung regions with visible opacity/infiltration, consistent with how
+    radiologists diagnose pneumonia. This provides a sanity check that
+    the model has learned genuine medical features rather than shortcuts
+    or artifacts in the images.
 
 Run:
     python gradcam.py --image path/to/some_xray.jpeg
