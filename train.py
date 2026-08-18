@@ -26,6 +26,9 @@ def parse_args():
     parser.add_argument("--epochs", type=int, default=10, help="Number of training epochs")
     parser.add_argument("--lr", type=float, default=1e-4, help="Learning rate")
     parser.add_argument("--batch-size", type=int, default=16, help="Training batch size")
+    parser.add_argument("--architecture", type=str, default="resnet18",
+                         choices=["resnet18", "efficientnet_b0"],
+                         help="CNN backbone to use")
     return parser.parse_args()
 
 
@@ -76,7 +79,7 @@ def main():
     train_loader, val_loader, test_loader, classes = get_dataloaders(batch_size=args.batch_size)
     class_weights = get_class_weights().to(DEVICE)
 
-    model = get_model(num_classes=len(classes)).to(DEVICE)
+    model = get_model(num_classes=len(classes), architecture=args.architecture).to(DEVICE)
 
     # Weighted loss to handle class imbalance (NORMAL is the minority class)
     criterion = nn.CrossEntropyLoss(weight=class_weights)
@@ -103,10 +106,11 @@ def main():
 
         if val_acc > best_val_acc:
             best_val_acc = val_acc
-            torch.save(model.state_dict(), "best_model.pth")
-            print("  -> Saved new best model")
+            save_path = f"best_model_{args.architecture}.pth"
+            torch.save(model.state_dict(), save_path)
+            print(f"  -> Saved new best model to {save_path}")
 
-    # Plot training curves (useful for the video / report)
+    # Plot training curves for the report
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
     axes[0].plot(history["train_loss"], label="Train Loss")
     axes[0].plot(history["val_loss"], label="Val Loss")

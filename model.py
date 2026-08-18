@@ -12,12 +12,12 @@ ImageNet). This is a very standard, easy-to-explain approach:
       outputs 2 classes (Normal / Pneumonia).
     - We fine-tune the network on our (much smaller) X-ray dataset.
 
-Why this is a good interview answer:
-    "I used a CNN (ResNet18) with transfer learning instead of training
-    a CNN from scratch, because the dataset was relatively small and
-    training from scratch would overfit / take much longer to converge.
-    Transfer learning lets the model reuse low-level visual features
-    learned from ImageNet."
+Design rationale:
+    Training a CNN from scratch on ~5,800 images would likely overfit and
+    take much longer to converge. Transfer learning lets the model reuse
+    low-level visual features (edges, textures, shapes) already learned
+    from ImageNet, so fine-tuning on the smaller X-ray dataset converges
+    faster and generalizes better.
 """
 
 import torch
@@ -25,9 +25,9 @@ import torch.nn as nn
 from torchvision import models
 
 
-def get_model(num_classes=2, freeze_backbone=False):
+def get_model(num_classes=2, freeze_backbone=False, architecture="resnet18"):
     """
-    Returns a ResNet18 CNN adapted for our classification task.
+    Returns a CNN adapted for our classification task.
 
     Args:
         num_classes: number of output classes (2 -> Normal, Pneumonia)
@@ -35,19 +35,30 @@ def get_model(num_classes=2, freeze_backbone=False):
                           the final classifier layer (faster, less accurate).
                           If False, fine-tunes the whole network (slower,
                           usually better accuracy).
+        architecture: "resnet18" or "efficientnet_b0". Both are CNNs
+                      pretrained on ImageNet; EfficientNet-B0 is more
+                      parameter-efficient and often reaches slightly
+                      better accuracy per FLOP, at the cost of being a
+                      bit slower to train on small GPUs.
     """
-    # Load a ResNet18 CNN pretrained on ImageNet
-    model = models.resnet18(weights=models.ResNet18_Weights.IMAGENET1K_V1)
+    if architecture == "resnet18":
+        model = models.resnet18(weights=models.ResNet18_Weights.IMAGENET1K_V1)
+        if freeze_backbone:
+            for param in model.parameters():
+                param.requires_grad = False
+        in_features = model.fc.in_features
+        model.fc = nn.Linear(in_features, num_classes)
 
-    if freeze_backbone:
-        for param in model.parameters():
-            param.requires_grad = False
+    elif architecture == "efficientnet_b0":
+        model = models.efficientnet_b0(weights=models.EfficientNet_B0_Weights.IMAGENET1K_V1)
+        if freeze_backbone:
+            for param in model.parameters():
+                param.requires_grad = False
+        in_features = model.classifier[1].in_features
+        model.classifier[1] = nn.Linear(in_features, num_classes)
 
-    # Replace the final fully connected layer.
-    # ResNet18's last layer originally outputs 1000 classes (ImageNet).
-    # We swap it for a layer that outputs `num_classes` (2 in our case).
-    in_features = model.fc.in_features
-    model.fc = nn.Linear(in_features, num_classes)
+    else:
+        raise ValueError(f"Unknown architecture: {architecture}. Use 'resnet18' or 'efficientnet_b0'.")
 
     return model
 
