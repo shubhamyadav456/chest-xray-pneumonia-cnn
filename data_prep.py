@@ -29,6 +29,7 @@ How to download (run once in terminal, needs a free Kaggle account + API key):
     unzip data/chest-xray-pneumonia.zip -d data/
 """
 
+import os
 import torch
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader
@@ -39,6 +40,20 @@ BATCH_SIZE = 16  # kept small for 4GB VRAM GPUs; increase if you have more VRAM
 
 
 def get_dataloaders(data_dir=DATA_DIR, batch_size=BATCH_SIZE):
+    if not os.path.isdir(data_dir):
+        raise FileNotFoundError(
+            f"Dataset directory not found: '{data_dir}'.\n"
+            f"Make sure you've downloaded and extracted the dataset "
+            f"(see README.md for instructions) before running this script."
+        )
+    for split in ("train", "val", "test"):
+        split_path = os.path.join(data_dir, split)
+        if not os.path.isdir(split_path):
+            raise FileNotFoundError(
+                f"Expected subfolder '{split}' not found inside '{data_dir}'. "
+                f"Check that the dataset was extracted correctly."
+            )
+
     # Training transforms: includes augmentation to reduce overfitting
     # (the dataset is imbalanced and not huge, so augmentation matters)
     train_transform = transforms.Compose([
