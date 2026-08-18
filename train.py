@@ -5,8 +5,10 @@ Trains the CNN (ResNet18) on the chest X-ray dataset.
 
 Run:
     python train.py
+    python train.py --epochs 15 --lr 0.0001 --batch-size 16
 """
 
+import argparse
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -17,8 +19,14 @@ from data_prep import get_dataloaders, get_class_weights
 from model import get_model
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-EPOCHS = 10
-LR = 1e-4
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Train the chest X-ray CNN classifier")
+    parser.add_argument("--epochs", type=int, default=10, help="Number of training epochs")
+    parser.add_argument("--lr", type=float, default=1e-4, help="Learning rate")
+    parser.add_argument("--batch-size", type=int, default=16, help="Training batch size")
+    return parser.parse_args()
 
 
 def train_one_epoch(model, loader, criterion, optimizer):
@@ -61,23 +69,25 @@ def evaluate(model, loader, criterion):
 
 
 def main():
+    args = parse_args()
     print(f"Using device: {DEVICE}")
+    print(f"Config -> epochs: {args.epochs}, lr: {args.lr}, batch_size: {args.batch_size}")
 
-    train_loader, val_loader, test_loader, classes = get_dataloaders()
+    train_loader, val_loader, test_loader, classes = get_dataloaders(batch_size=args.batch_size)
     class_weights = get_class_weights().to(DEVICE)
 
     model = get_model(num_classes=len(classes)).to(DEVICE)
 
     # Weighted loss to handle class imbalance (NORMAL is the minority class)
     criterion = nn.CrossEntropyLoss(weight=class_weights)
-    optimizer = optim.Adam(model.parameters(), lr=LR)
+    optimizer = optim.Adam(model.parameters(), lr=args.lr)
     scheduler = optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', patience=2)
 
     history = {"train_loss": [], "train_acc": [], "val_loss": [], "val_acc": []}
     best_val_acc = 0.0
 
-    for epoch in range(EPOCHS):
-        print(f"\nEpoch {epoch + 1}/{EPOCHS}")
+    for epoch in range(args.epochs):
+        print(f"\nEpoch {epoch + 1}/{args.epochs}")
 
         train_loss, train_acc = train_one_epoch(model, train_loader, criterion, optimizer)
         val_loss, val_acc = evaluate(model, val_loader, criterion)
