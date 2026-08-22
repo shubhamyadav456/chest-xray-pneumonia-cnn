@@ -1,5 +1,7 @@
 # Chest X-Ray Pneumonia Classification (CNN + Transfer Learning + Grad-CAM)
 
+![CI](https://github.com/shubhamyadav456/chest-xray-pneumonia-cnn/actions/workflows/ci.yml/badge.svg)
+
 A complete image analysis pipeline: dataset -> preprocessing -> CNN model ->
 training -> evaluation -> interpretability (Grad-CAM).
 
