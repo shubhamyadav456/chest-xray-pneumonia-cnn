@@ -39,7 +39,13 @@ data/chest_xray/test/...
 ```bash
 python train.py
 ```
-This saves `best_model.pth` and `training_curves.png`.
+This saves `best_model_resnet18.pth` and `training_curves.png`.
+
+Optional flags to customize training:
+```bash
+python train.py --epochs 15 --lr 0.0001 --batch-size 16 --architecture efficientnet_b0
+```
+Supported architectures: `resnet18` (default) and `efficientnet_b0`.
 
 ## Evaluate
 
@@ -49,6 +55,16 @@ python evaluate.py
 This produces `confusion_matrix.png` and `roc_curve.png` + prints
 precision/recall/F1 in the terminal.
 
+## Compare architectures
+
+After training both `resnet18` and `efficientnet_b0`, compare their
+test-set performance side by side:
+```bash
+python train.py --architecture resnet18
+python train.py --architecture efficientnet_b0
+python compare_models.py
+```
+
 ## Interpretability — Grad-CAM
 
 ```bash
@@ -56,6 +72,13 @@ python gradcam.py --image data/chest_xray/test/PNEUMONIA/some_image.jpeg
 ```
 This produces `gradcam_output.png` — a heatmap overlay showing where the
 model is "looking" when it makes a prediction.
+
+## Tests
+
+```bash
+pip install pytest
+pytest tests/ -v
+```
 
 ---
 
